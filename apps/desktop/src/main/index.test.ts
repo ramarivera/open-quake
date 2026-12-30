@@ -625,16 +625,17 @@ describe("desktop window lifecycle", () => {
 		const direct = vi.mocked(createSpeechVoiceBinding).mock.calls[0]?.[0]
 			.direct;
 		if (!direct) throw new Error("Missing direct assistant composition");
-		direct(
-			GridVoiceRuntime.of({
-				select: () => Effect.void,
-				startCapture: () => Effect.void,
-				releaseCapture: () => Effect.void,
-				cancelCapture: () => Effect.void,
-				cancelFlow: () => Effect.void,
-				sendText: () => Effect.void,
-			}),
-		);
+		const fallback = GridVoiceRuntime.of({
+			select: () => Effect.void,
+			startCapture: () => Effect.void,
+			releaseCapture: () => Effect.void,
+			cancelCapture: () => Effect.void,
+			cancelFlow: () => Effect.void,
+			sendText: () => Effect.void,
+		});
+		// Composing it registers the wake action read below.
+		const composed = direct(fallback);
+		expect(composed).toBeDefined();
 		const wake = vi.mocked(createDirectChatVoice).mock.calls.at(-1)?.[2];
 		if (!wake) throw new Error("Missing assistant wake action");
 		const { management } = windows();

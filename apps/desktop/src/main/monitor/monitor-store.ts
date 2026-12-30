@@ -95,7 +95,7 @@ export class MonitorStore extends Effect.Service<MonitorStore>()(
 								owned.kind !== slot.kind ||
 								owned.name !== slot.name
 							)
-								return yield* Effect.fail(new MonitorConfigInvalid());
+								return yield* new MonitorConfigInvalid();
 							return yield* mediaView(owned);
 						},
 					),
@@ -114,7 +114,7 @@ export class MonitorStore extends Effect.Service<MonitorStore>()(
 								const decoded =
 									Schema.decodeUnknownEither(MonitorSettings)(input);
 								if (Either.isLeft(decoded) || record.revision !== revision)
-									return yield* Effect.fail(new MonitorConfigInvalid());
+									return yield* new MonitorConfigInvalid();
 								const settings = decoded.right;
 								for (const style of STYLES) {
 									const slot = settings.media[style];
@@ -128,7 +128,7 @@ export class MonitorStore extends Effect.Service<MonitorStore>()(
 											slot.kind !== known.kind ||
 											slot.name !== known.name)
 									)
-										return yield* Effect.fail(new MonitorConfigInvalid());
+										return yield* new MonitorConfigInvalid();
 								}
 								const next = { revision: revision + 1, settings };
 								yield* Effect.uninterruptible(

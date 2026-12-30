@@ -161,7 +161,7 @@ export const makeEmojiController = Effect.fn("EmojiDesktop.controller")(
 						});
 						const cleaned = yield* maintenance.pipe(
 							Effect.as(true),
-							Effect.catchAll(() => Effect.succeed(false)),
+							Effect.orElseSucceed(() => false),
 						);
 						if (!cleaned)
 							return yield* snapshot(

@@ -178,7 +178,7 @@ for (const name of [
 				const levels: { level: number; at: number }[] = [];
 				const { connect } = yield* setup();
 				const { session, fake } = yield* connect("A");
-				const observer = yield* fake.writes.pipe(Effect.map(() => undefined));
+				const observer = yield* fake.writes.pipe(Effect.asVoid);
 				void observer;
 				const start = yield* Clock.currentTimeMillis;
 				const playing = yield* session.playTone(name).pipe(Effect.fork);

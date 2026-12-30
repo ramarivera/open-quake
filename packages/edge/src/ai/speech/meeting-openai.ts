@@ -260,7 +260,7 @@ export const openaiMeeting = (
 								}),
 							);
 							yield* Fiber.interrupt(reader);
-							const ordered: (typeof Segment.Type)[] = [];
+							const ordered: Segment[] = [];
 							const visited = new Set<string>();
 							const add = (id: string): void => {
 								if (visited.has(id)) return;

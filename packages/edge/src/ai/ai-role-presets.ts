@@ -58,12 +58,12 @@ export const COPILOT_PRESETS = Object.freeze(
 export function selectRole(
 	id: number,
 	locale: AiLocale,
-	controls: typeof GenerationControls.Type = {},
+	controls: GenerationControls = {},
 ): Either.Either<
 	{
 		readonly name: string;
 		readonly systemPrompt: string;
-		readonly controls: typeof GenerationControls.Type;
+		readonly controls: GenerationControls;
 	},
 	AiConfigInvalid
 > {

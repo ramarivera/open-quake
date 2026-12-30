@@ -77,7 +77,7 @@ function fixture(
 					Effect.gen(function* () {
 						calls.push(config);
 						if (delay) yield* Effect.sleep(delay);
-						if (fail) return yield* Effect.fail(new HostActionFailed("failed"));
+						if (fail) return yield* new HostActionFailed("failed");
 					}),
 				publish: (state) =>
 					Effect.sync(() => {

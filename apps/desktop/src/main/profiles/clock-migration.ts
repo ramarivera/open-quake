@@ -18,7 +18,7 @@ const preset = builtinProfiles("darwin")
 	.find((k) => k.config.type === "dkDesktopClock");
 
 export interface LegacyClockConfiguration {
-	readonly clock: typeof ClockRecord.Type | undefined;
+	readonly clock: ClockRecord | undefined;
 	readonly formats: ReadonlyMap<string, "12h" | "24h">;
 }
 

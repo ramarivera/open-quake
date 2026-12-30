@@ -143,8 +143,9 @@ export class HomeAssistantService extends Effect.Service<HomeAssistantService>()
 								c instanceof InputRejected ? c : new InputRejected(c),
 						});
 						if (origin.startsWith("http:") && !allowInsecureHttp)
-							return yield* Effect.fail(
-								new InputRejected(undefined, "Unencrypted HTTP consent"),
+							return yield* new InputRejected(
+								undefined,
+								"Unencrypted HTTP consent",
 							);
 						let config = yield* load();
 						if (token) {
@@ -174,7 +175,7 @@ export class HomeAssistantService extends Effect.Service<HomeAssistantService>()
 								});
 						} else {
 							if (origin !== config.origin || !config.credentialRef)
-								return yield* Effect.fail(new HaAuthenticationFailed());
+								return yield* new HaAuthenticationFailed();
 						}
 						const secret = yield* Effect.tryPromise({
 							try: () => ports.vault.get(config.credentialRef),
@@ -214,9 +215,7 @@ export class HomeAssistantService extends Effect.Service<HomeAssistantService>()
 								candidate.fingerprint !== certificate.fingerprint ||
 								!candidate.fingerprint
 							)
-								return yield* Effect.fail(
-									new InputRejected(undefined, "certificate"),
-								);
+								return yield* new InputRejected(undefined, "certificate");
 							const config = yield* load();
 							yield* persist({
 								...config,
@@ -251,8 +250,9 @@ export class HomeAssistantService extends Effect.Service<HomeAssistantService>()
 								entities.some((e) => e.entity_id === id),
 							);
 							if (!selected.length)
-								return yield* Effect.fail(
-									new InputRejected(undefined, "AI-Perceivable Entity"),
+								return yield* new InputRejected(
+									undefined,
+									"AI-Perceivable Entity",
 								);
 							const config = yield* load();
 							yield* persist({ ...config, allowlist: selected });
@@ -274,8 +274,7 @@ export class HomeAssistantService extends Effect.Service<HomeAssistantService>()
 						input: unknown,
 					): Effect.Effect<void, IntegrationError> =>
 						Effect.gen(function* () {
-							if (state !== "Connected")
-								return yield* Effect.fail(new HaNetworkFailed());
+							if (state !== "Connected") return yield* new HaNetworkFailed();
 							const key = yield* Schema.decodeUnknown(HaKey)(input, {
 								onExcessProperty: "error",
 							}).pipe(
@@ -303,7 +302,7 @@ export class HomeAssistantService extends Effect.Service<HomeAssistantService>()
 						Effect.gen(function* () {
 							const active = connection;
 							if (!active || state !== "Connected")
-								return yield* Effect.fail(new HaNetworkFailed());
+								return yield* new HaNetworkFailed();
 							yield* Effect.try({
 								try: () => validateHaAction(key, entities, services),
 								catch: (c) =>
@@ -316,8 +315,9 @@ export class HomeAssistantService extends Effect.Service<HomeAssistantService>()
 										key.entity_id,
 									)
 								)
-									return yield* Effect.fail(
-										new InputRejected(undefined, "AI-Perceivable Entity"),
+									return yield* new InputRejected(
+										undefined,
+										"AI-Perceivable Entity",
 									);
 							}
 							const data: Readonly<Record<string, Json>> = {

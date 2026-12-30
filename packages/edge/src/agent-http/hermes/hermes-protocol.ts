@@ -90,7 +90,7 @@ export const decodeHermesFrame: (
 ) {
 	if (isHermesDone(frame)) {
 		if (!state.finished || state.done)
-			return yield* Effect.fail(new RuntimeProtocolInvalid());
+			return yield* new RuntimeProtocolInvalid();
 		state.done = true;
 		return [];
 	}
@@ -101,8 +101,7 @@ export const decodeHermesFrame: (
 		)
 	)
 		return [];
-	if (state.finished || state.done)
-		return yield* Effect.fail(new RuntimeProtocolInvalid());
+	if (state.finished || state.done) return yield* new RuntimeProtocolInvalid();
 	const value = yield* Effect.try({
 		try: (): unknown => JSON.parse(frame.data),
 		catch: (cause) => new RuntimeProtocolInvalid(cause),
@@ -130,12 +129,12 @@ export const decodeHermesFrame: (
 		chunk.hermes?.partial ||
 		chunk.hermes?.completed === false
 	) {
-		return yield* Effect.fail(new RuntimeRequestFailed(chunk));
+		return yield* new RuntimeRequestFailed(chunk);
 	}
 	const choice = chunk.choices[0];
-	if (!choice) return yield* Effect.fail(new RuntimeProtocolInvalid());
+	if (!choice) return yield* new RuntimeProtocolInvalid();
 	if (choice.finish_reason !== null && choice.finish_reason !== "stop")
-		return yield* Effect.fail(new RuntimeRequestFailed(chunk));
+		return yield* new RuntimeRequestFailed(chunk);
 	const events: RuntimeConversationEvent[] = [];
 	if (choice.delta.content)
 		events.push({

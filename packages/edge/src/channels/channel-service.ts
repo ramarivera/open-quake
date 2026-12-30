@@ -184,9 +184,7 @@ export class ChannelService extends Effect.Service<ChannelService>()(
 						const old = all.find((c) => c.id === id);
 						const descriptor = channelDescriptor(id);
 						if (!descriptor)
-							return yield* Effect.fail(
-								new InputRejected(undefined, "channel"),
-							);
+							return yield* new InputRejected(undefined, "channel");
 						const qr = sessions.get(sessionId)?.view;
 						if (
 							descriptor.setupType === "qr_login" &&
@@ -194,9 +192,7 @@ export class ChannelService extends Effect.Service<ChannelService>()(
 								qr.state !== "confirmed" ||
 								qr.expiresAt <= ports.now())
 						)
-							return yield* Effect.fail(
-								new InputRejected(undefined, "QR login"),
-							);
+							return yield* new InputRejected(undefined, "QR login");
 						const publicFields: Record<string, string> = {};
 						const privateFields: Record<string, string> = {};
 						for (const field of credentialFields(id)) {
@@ -208,9 +204,7 @@ export class ChannelService extends Effect.Service<ChannelService>()(
 										"")
 									: "");
 							if (!value)
-								return yield* Effect.fail(
-									new InputRejected(undefined, field.label),
-								);
+								return yield* new InputRejected(undefined, field.label);
 							if (field.secret) {
 								privateFields[field.key] = value;
 								secrets.add(value);
@@ -218,9 +212,7 @@ export class ChannelService extends Effect.Service<ChannelService>()(
 						}
 						if (id === "feishu") {
 							if (fields.domain !== "feishu" && fields.domain !== "lark")
-								return yield* Effect.fail(
-									new InputRejected(undefined, "Domain"),
-								);
+								return yield* new InputRejected(undefined, "Domain");
 							Object.assign(publicFields, {
 								domain: fields.domain,
 								dmPolicy: "pairing",
@@ -283,10 +275,7 @@ export class ChannelService extends Effect.Service<ChannelService>()(
 						Effect.gen(function* () {
 							const all = yield* load();
 							const old = all.find((c) => c.id === id);
-							if (!old)
-								return yield* Effect.fail(
-									new InputRejected(undefined, "channel"),
-								);
+							if (!old) return yield* new InputRejected(undefined, "channel");
 							const updated = { ...old, enabled };
 							yield* write(all.map((c) => (c.id === id ? updated : c)));
 							const credentials = yield* Effect.tryPromise({
@@ -329,10 +318,9 @@ export class ChannelService extends Effect.Service<ChannelService>()(
 					id: ChannelId,
 				): Effect.fn.Return<QrSession, IntegrationError> {
 					if (channelDescriptor(id)?.setupType !== "qr_login")
-						return yield* Effect.fail(new InputRejected(undefined, "QR login"));
+						return yield* new InputRejected(undefined, "QR login");
 					const runtime = yield* runtimeCall(ports.runtime.status);
-					if (!runtime.available)
-						return yield* Effect.fail(new RuntimeUnavailable());
+					if (!runtime.available) return yield* new RuntimeUnavailable();
 					for (const [key, s] of sessions)
 						if (s.view.channelId === id) yield* cancelQr(key);
 					// Hydrate secrets before the runtime can emit, including credentials from previous sessions.
@@ -448,9 +436,7 @@ export class ChannelService extends Effect.Service<ChannelService>()(
 						Effect.gen(function* () {
 							const session = sessions.get(id);
 							if (!session)
-								return yield* Effect.fail(
-									new InputRejected(undefined, "QR session"),
-								);
+								return yield* new InputRejected(undefined, "QR session");
 							if (ports.now() >= session.view.expiresAt) {
 								session.cancel();
 								session.view = {
@@ -485,9 +471,7 @@ export class ChannelService extends Effect.Service<ChannelService>()(
 									ports.runtime.pairings(id),
 								);
 								if (!pending.some((p) => p.code === code))
-									return yield* Effect.fail(
-										new InputRejected(undefined, "pairing code"),
-									);
+									return yield* new InputRejected(undefined, "pairing code");
 								yield* runtimeCall(() => ports.runtime.approve(id, code));
 								return yield* runtimeCall(() => ports.runtime.pairings(id));
 							}).pipe(

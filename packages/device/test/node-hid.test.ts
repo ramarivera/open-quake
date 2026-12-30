@@ -142,33 +142,31 @@ describe("node-hid boundary, native API mocked", () => {
 		"validates report length and maps rejected/short native writes",
 		() =>
 			Effect.gen(function* () {
-				yield* Effect.gen(function* () {
-					const transport = yield* HidTransport;
-					const connection = yield* transport.open(FAKE_QUAKE_DEVICE);
-					expect(
-						Either.isLeft(
-							yield* Effect.either(connection.write(new Uint8Array(32))),
-						),
-					).toBe(true);
-					expect(handle.write).not.toHaveBeenCalled();
-					handle.write.mockResolvedValueOnce(32);
-					const short = yield* Effect.either(
-						connection.write(new Uint8Array(33)),
-					);
-					expect(Either.isLeft(short) && short.left.code).toBe(
-						"QUAKE.HID.WRITE_FAILED",
-					);
-					const original = new Error("private report data");
-					handle.write.mockRejectedValueOnce(original);
-					const rejected = yield* Effect.either(
-						connection.write(new Uint8Array(33)),
-					);
-					expect(Either.isLeft(rejected) && rejected.left.originalCause).toBe(
-						original,
-					);
-					yield* connection.close();
-				}).pipe(Effect.provide(makeNodeHidLayer({ platform: "linux" })));
-			}),
+				const transport = yield* HidTransport;
+				const connection = yield* transport.open(FAKE_QUAKE_DEVICE);
+				expect(
+					Either.isLeft(
+						yield* Effect.either(connection.write(new Uint8Array(32))),
+					),
+				).toBe(true);
+				expect(handle.write).not.toHaveBeenCalled();
+				handle.write.mockResolvedValueOnce(32);
+				const short = yield* Effect.either(
+					connection.write(new Uint8Array(33)),
+				);
+				expect(Either.isLeft(short) && short.left.code).toBe(
+					"QUAKE.HID.WRITE_FAILED",
+				);
+				const original = new Error("private report data");
+				handle.write.mockRejectedValueOnce(original);
+				const rejected = yield* Effect.either(
+					connection.write(new Uint8Array(33)),
+				);
+				expect(Either.isLeft(rejected) && rejected.left.originalCause).toBe(
+					original,
+				);
+				yield* connection.close();
+			}).pipe(Effect.provide(makeNodeHidLayer({ platform: "linux" }))),
 	);
 	it.scoped(
 		"propagates native close failures and retains the original cause",
@@ -252,40 +250,38 @@ describe("explicit platform and framing contracts", () => {
 		"uses compact framing only by contract and retries only rejected macOS writes",
 		() =>
 			Effect.gen(function* () {
-				yield* Effect.gen(function* () {
-					const transport = yield* HidTransport;
-					const connection = yield* transport.open(FAKE_QUAKE_DEVICE);
-					expect(mocks.open).toHaveBeenCalledWith("fake:quake", {
-						nonExclusive: true,
-					});
-					handle.write
-						.mockRejectedValueOnce(new Error("EIO"))
-						.mockRejectedValueOnce(new Error("EIO"));
-					const bytes = new Uint8Array(33);
-					bytes.set([0, 0xa3, 2, 2, 0xef, 0xf1]);
-					const write = yield* connection.write(bytes).pipe(Effect.forkScoped);
-					yield* TestClock.adjust(9);
-					expect(handle.write).toHaveBeenCalledTimes(1);
-					yield* TestClock.adjust(1);
-					expect(handle.write).toHaveBeenCalledTimes(2);
-					yield* TestClock.adjust(10);
-					yield* Fiber.join(write);
-					expect(handle.write.mock.calls.map(([data]) => data)).toEqual(
-						Array(3).fill([0, 0xa3, 2, 2, 0xef, 0xf1]),
-					);
-					const json = new Uint8Array(33);
-					json.set([0, 0xa1, 0, 2, 123, 125, 248]);
-					yield* connection.write(json);
-					expect(handle.write).toHaveBeenLastCalledWith([
-						0xa1, 0, 2, 123, 125, 248,
-					]);
-					yield* connection.close();
-				}).pipe(
-					Effect.provide(
-						makeNodeHidLayer({ platform: "darwin", framing: "dk-suite" }),
-					),
+				const transport = yield* HidTransport;
+				const connection = yield* transport.open(FAKE_QUAKE_DEVICE);
+				expect(mocks.open).toHaveBeenCalledWith("fake:quake", {
+					nonExclusive: true,
+				});
+				handle.write
+					.mockRejectedValueOnce(new Error("EIO"))
+					.mockRejectedValueOnce(new Error("EIO"));
+				const bytes = new Uint8Array(33);
+				bytes.set([0, 0xa3, 2, 2, 0xef, 0xf1]);
+				const write = yield* connection.write(bytes).pipe(Effect.forkScoped);
+				yield* TestClock.adjust(9);
+				expect(handle.write).toHaveBeenCalledTimes(1);
+				yield* TestClock.adjust(1);
+				expect(handle.write).toHaveBeenCalledTimes(2);
+				yield* TestClock.adjust(10);
+				yield* Fiber.join(write);
+				expect(handle.write.mock.calls.map(([data]) => data)).toEqual(
+					Array(3).fill([0, 0xa3, 2, 2, 0xef, 0xf1]),
 				);
-			}),
+				const json = new Uint8Array(33);
+				json.set([0, 0xa1, 0, 2, 123, 125, 248]);
+				yield* connection.write(json);
+				expect(handle.write).toHaveBeenLastCalledWith([
+					0xa1, 0, 2, 123, 125, 248,
+				]);
+				yield* connection.close();
+			}).pipe(
+				Effect.provide(
+					makeNodeHidLayer({ platform: "darwin", framing: "dk-suite" }),
+				),
+			),
 	);
 });
 

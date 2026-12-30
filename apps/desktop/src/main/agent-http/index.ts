@@ -193,7 +193,7 @@ export function prepareAgentHttp(options: AgentHttpOptions) {
 				status?.status === "connected" &&
 				status.connectionId === route.connectionId
 			);
-		}).pipe(Effect.catchAll(() => Effect.succeed(false)));
+		}).pipe(Effect.orElseSucceed(() => false));
 	const pinAssistantRoute = Effect.fn("AgentHttp.pinAssistantRoute")(
 		function* () {
 			const current = yield* selected().pipe(
@@ -228,7 +228,7 @@ export function prepareAgentHttp(options: AgentHttpOptions) {
 				local?.status === "ready" &&
 				local.agentIds.includes(route.agentId ?? "main")
 			);
-		}).pipe(Effect.catchAll(() => Effect.succeed(false)));
+		}).pipe(Effect.orElseSucceed(() => false));
 	const pinKnobRoute = (snapshot: KnobCaptureSnapshot) =>
 		Effect.gen(function* () {
 			const state = yield* Effect.tryPromise({

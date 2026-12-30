@@ -268,13 +268,11 @@ export class LightingService extends Effect.Service<LightingService>()(
 						return session.state;
 					}),
 				).pipe(
-					Effect.onExit((exit) =>
-						Exit.isFailure(exit)
-							? Effect.gen(function* () {
-									session.state = { ...session.state, status: "unavailable" };
-									yield* close(session);
-								})
-							: Effect.void,
+					Effect.onError(() =>
+						Effect.gen(function* () {
+							session.state = { ...session.state, status: "unavailable" };
+							yield* close(session);
+						}),
 					),
 				);
 			});

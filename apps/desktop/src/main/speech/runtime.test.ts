@@ -498,27 +498,25 @@ describe("production voice consumer", () => {
 		() =>
 			Effect.scoped(
 				Effect.gen(function* () {
-					yield* Effect.gen(function* () {
-						const controller = yield* createProductionVoiceRuntime({
-							speech: yield* AiSpeechService,
-							capture: {
-								permission: Effect.die("must not prompt"),
-								open: () => Effect.die("must not record"),
-							},
-							profiles: () => Effect.succeed({ speakAnswers: true }),
-							sendText: () => Effect.void,
-							sendTranscript: () => Effect.die("must not chat"),
-						});
-						expect(yield* controller.readAloud("text")).toMatchObject({
-							_tag: "textOnly",
-							error: { code: "AI.PROVIDER.UNAVAILABLE" },
-						});
-					}).pipe(
-						Effect.provide(
-							Layer.mergeAll(surfaceLayer([]), AiSpeechService.Default),
-						),
-					);
-				}),
+					const controller = yield* createProductionVoiceRuntime({
+						speech: yield* AiSpeechService,
+						capture: {
+							permission: Effect.die("must not prompt"),
+							open: () => Effect.die("must not record"),
+						},
+						profiles: () => Effect.succeed({ speakAnswers: true }),
+						sendText: () => Effect.void,
+						sendTranscript: () => Effect.die("must not chat"),
+					});
+					expect(yield* controller.readAloud("text")).toMatchObject({
+						_tag: "textOnly",
+						error: { code: "AI.PROVIDER.UNAVAILABLE" },
+					});
+				}).pipe(
+					Effect.provide(
+						Layer.mergeAll(surfaceLayer([]), AiSpeechService.Default),
+					),
+				),
 			),
 	);
 });

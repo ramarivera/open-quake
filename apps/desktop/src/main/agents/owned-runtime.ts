@@ -51,9 +51,7 @@ export interface OwnedRuntimeProcess {
 	readonly exited: Promise<void>;
 }
 export interface OwnedRuntimeDriver {
-	readonly start: (
-		settings: typeof ServiceSettings.Type,
-	) => Promise<OwnedRuntimeProcess>;
+	readonly start: (settings: ServiceSettings) => Promise<OwnedRuntimeProcess>;
 	readonly health: (signal: AbortSignal) => Promise<boolean>;
 }
 export function ownedRuntimeProcessDriver(
@@ -298,7 +296,7 @@ export function createOwnedAgentRuntime(options: {
 		code: string;
 	}[] = [];
 	const read = storage.readSettings;
-	const config = async (settings: typeof ServiceSettings.Type) =>
+	const config = async (settings: ServiceSettings) =>
 		storage.mutateConfig((value) => ({
 			...value,
 			gateway: {

@@ -332,10 +332,7 @@ export const makeMediaController = Effect.fn("MediaController.make")(
 						if (command._tag === "pick") {
 							const paths = edge.chooseImages
 								? yield* edge.chooseImages
-								: Option.match(yield* edge.chooseImage, {
-										onNone: () => [],
-										onSome: (path) => [path],
-									});
+								: Option.toArray(yield* edge.chooseImage);
 							const base = yield* snapshot(serial);
 							if (!paths.length) return { ...base, asset: { _tag: "empty" } };
 							let staged = base.saved;

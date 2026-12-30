@@ -34,10 +34,10 @@ export class AgentsRepository extends Effect.Service<AgentsRepository>()(
 						Effect.catchTag("ParseError", (cause) =>
 							Effect.fail(new AgentStorageFailed(cause)),
 						),
-						Effect.flatMap((state) =>
-							state.agents.filter((a) => a.id === "main").length === 1
-								? Effect.succeed(state)
-								: Effect.fail(new AgentStorageFailed()),
+						Effect.filterOrFail(
+							(state) =>
+								state.agents.filter((a) => a.id === "main").length === 1,
+							() => new AgentStorageFailed(),
 						),
 					);
 				},

@@ -56,7 +56,7 @@ export class MediaFiles extends Effect.Service<MediaFiles>()("MediaFiles", {
 					},
 					catch: (cause) => new MediaPersistenceFailed(cause),
 				}).pipe(
-					Effect.map(Option.some),
+					Effect.asSome,
 					Effect.catchTag("MediaPersistenceFailed", (error) =>
 						absent(error.originalCause)
 							? Effect.succeed(Option.none<string>())

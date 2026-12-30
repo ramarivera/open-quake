@@ -7,7 +7,7 @@ import type { StripKeyEvent } from "../strip/touch-controller";
 export function meetingTouchAction(
 	event: StripKeyEvent,
 	layout: StripLayout | undefined,
-): typeof MeetingAction.Type | undefined {
+): MeetingAction | undefined {
 	if (event.keyAction !== 1 || !event.voiceTouchEnd) return;
 	const tile = layout?.tiles.find((tile) => tile.keyCode === event.keyCode);
 	if (!tile || tile.type === "mic") return;

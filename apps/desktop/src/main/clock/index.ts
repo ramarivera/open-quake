@@ -346,7 +346,7 @@ export function registerClock(
 		if (!target) return new Response(null, { status: 404 });
 		const path = await runtime.runPromise(
 			ClockStore.mediaPath(target).pipe(
-				Effect.catchAll(() => Effect.succeed(Option.none<string>())),
+				Effect.orElseSucceed(() => Option.none<string>()),
 			),
 		);
 		if (Option.isNone(path)) return new Response(null, { status: 404 });

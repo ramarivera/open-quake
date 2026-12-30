@@ -608,11 +608,7 @@ export function prepareMaintenance(options: MaintenanceOptions) {
 										}
 										yield* firmware.write(input.volumeId);
 									}).pipe(
-										Effect.onExit((result) =>
-											Exit.isFailure(result)
-												? Effect.sync(() => stopAccess?.())
-												: Effect.void,
-										),
+										Effect.onError(() => Effect.sync(() => stopAccess?.())),
 									);
 									break;
 								}

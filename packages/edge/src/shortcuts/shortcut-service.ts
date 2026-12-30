@@ -65,16 +65,14 @@ export class ShortcutService extends Effect.Service<ShortcutService>()(
 					prompt: string,
 				): Effect.fn.Return<DraftResult, IntegrationError> {
 					if (!prompt.trim())
-						return yield* Effect.fail(
-							new InputRejected(
-								undefined,
-								"Please describe the shortcuts to generate",
-							),
+						return yield* new InputRejected(
+							undefined,
+							"Please describe the shortcuts to generate",
 						);
 					if (!app.trim() || prompt.length > 180 || app.length > 100)
-						return yield* Effect.fail(new InputRejected(undefined, "prompt"));
+						return yield* new InputRejected(undefined, "prompt");
 					const draft = ports.draft;
-					if (!draft) return yield* Effect.fail(new DraftUnavailable());
+					if (!draft) return yield* new DraftUnavailable();
 					const text = yield* Effect.tryPromise({
 						try: (signal) => draft(`${app.trim()}：${prompt.trim()}`, signal),
 						catch: (c) => new DraftUnavailable(c),
@@ -99,9 +97,7 @@ export class ShortcutService extends Effect.Service<ShortcutService>()(
 								),
 							);
 							if (!validLibraryName(library.name))
-								return yield* Effect.fail(
-									new InputRejected(undefined, "Invalid name"),
-								);
+								return yield* new InputRejected(undefined, "Invalid name");
 							const rows = yield* Effect.try({
 								try: () =>
 									library.rows.map((row, index) => {
@@ -116,9 +112,7 @@ export class ShortcutService extends Effect.Service<ShortcutService>()(
 									c instanceof InputRejected ? c : new InputRejected(c),
 							});
 							if (new Set(rows.map((r) => r.id)).size !== rows.length)
-								return yield* Effect.fail(
-									new InputRejected(undefined, "row id"),
-								);
+								return yield* new InputRejected(undefined, "row id");
 							const all = yield* list();
 							const old = all.find((l) => l.id === library.id);
 							const next = {
@@ -150,8 +144,9 @@ export class ShortcutService extends Effect.Service<ShortcutService>()(
 						Effect.gen(function* () {
 							const library = (yield* list()).find((l) => l.id === id);
 							if (!library?.rows.length)
-								return yield* Effect.fail(
-									new InputRejected(undefined, "This library has no shortcuts"),
+								return yield* new InputRejected(
+									undefined,
+									"This library has no shortcuts",
 								);
 							return yield* Effect.tryPromise({
 								try: () => ports.sync(library),

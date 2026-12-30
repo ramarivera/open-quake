@@ -24,10 +24,9 @@ export function instrumentSpeechOutcome(
 	if (!instrument) return effect;
 	return instrument(
 		effect.pipe(
-			Effect.flatMap((outcome) =>
-				outcome._tag === "textOnly"
-					? Effect.fail(outcome.error)
-					: Effect.succeed(outcome),
+			Effect.filterOrFail(
+				(outcome) => outcome._tag !== "textOnly",
+				(outcome) => outcome.error,
 			),
 		),
 		"speech.playback",
