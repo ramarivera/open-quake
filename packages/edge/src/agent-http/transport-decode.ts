@@ -72,7 +72,7 @@ export const readJson = Effect.fn("RuntimeHttpTransport.readJson")(function* (
 			contentType(response),
 		)
 	)
-		return yield* Effect.fail(new RuntimeProtocolInvalid());
+		return yield* new RuntimeProtocolInvalid();
 	const limits = yield* Effect.try({
 		try: () => limitsFor(response, overrides),
 		catch: (cause) =>
@@ -103,7 +103,7 @@ export function parseSse(
 		Effect.gen(function* () {
 			yield* success(response);
 			if (contentType(response) !== "text/event-stream")
-				return yield* Effect.fail(new RuntimeProtocolInvalid());
+				return yield* new RuntimeProtocolInvalid();
 			const limits = yield* Effect.try({
 				try: () => limitsFor(response, overrides),
 				catch: (cause) =>

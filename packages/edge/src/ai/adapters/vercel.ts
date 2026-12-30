@@ -262,10 +262,9 @@ export function makeVercelCompatibleAdapter(
 																return bridge
 																	.execute(definition.name, args, signal)
 																	.pipe(
-																		Effect.flatMap((output) =>
-																			output.length > 1048576
-																				? Effect.fail(new AiProtocolInvalid())
-																				: Effect.succeed(output),
+																		Effect.filterOrFail(
+																			(output) => output.length <= 1048576,
+																			() => new AiProtocolInvalid(),
 																		),
 																	);
 															}),

@@ -46,13 +46,11 @@ const prepareHotkey = Effect.fn("ActionService.prepareHotkey")(function* (
 			Option.isNone(adapters.media) ||
 			!adapters.media.value.supportedCommands.has(audio.right)
 		)
-			return yield* Effect.fail(
-				new KeyFunctionUnavailable("unsupported-command"),
-			);
+			return yield* new KeyFunctionUnavailable("unsupported-command");
 		const media = adapters.media.value;
 		return () => media.sendMedia(audio.right);
 	}
-	if (Option.isNone(adapters.keyboard)) return yield* Effect.fail(missing());
+	if (Option.isNone(adapters.keyboard)) return yield* missing();
 	if (
 		!chord
 			.split("+")
@@ -62,7 +60,7 @@ const prepareHotkey = Effect.fn("ActionService.prepareHotkey")(function* (
 					adapters.keyboard.value.supportedTokens.has(key),
 			)
 	)
-		return yield* Effect.fail(new KeyFunctionUnavailable("unsupported-token"));
+		return yield* new KeyFunctionUnavailable("unsupported-token");
 	const keyboard = adapters.keyboard.value;
 	return () => keyboard.pressChord(chord);
 });
@@ -75,22 +73,22 @@ export const executeActionLeaf = Effect.fn("ActionService.execute")(function* (
 	switch (findAction(config.type)?.binding) {
 		case "website": {
 			if (config.type !== "website")
-				return yield* Effect.fail(new InvalidKeyAction("config.type"));
-			if (Option.isNone(adapters.website)) return yield* Effect.fail(missing());
+				return yield* new InvalidKeyAction("config.type");
+			if (Option.isNone(adapters.website)) return yield* missing();
 			return yield* adapters.website.value.openUrl(config.actions[0].value);
 		}
 		case "hotkey": {
 			if (config.type !== "hotkey")
-				return yield* Effect.fail(new InvalidKeyAction("config.type"));
+				return yield* new InvalidKeyAction("config.type");
 			if (config.supportKnob)
-				return yield* Effect.fail(new KeyFunctionUnavailable("knob-routing"));
+				return yield* new KeyFunctionUnavailable("knob-routing");
 			const dispatch = yield* prepareHotkey(config.actions[0].value, adapters);
 			return yield* dispatch();
 		}
 		case "text": {
 			if (config.type !== "text")
-				return yield* Effect.fail(new InvalidKeyAction("config.type"));
-			if (Option.isNone(adapters.text)) return yield* Effect.fail(missing());
+				return yield* new InvalidKeyAction("config.type");
+			if (Option.isNone(adapters.text)) return yield* missing();
 			const followup = config.actions[1]
 				? yield* prepareHotkey(config.actions[1].value, adapters)
 				: () => Effect.void;
@@ -100,33 +98,28 @@ export const executeActionLeaf = Effect.fn("ActionService.execute")(function* (
 		}
 		case "open": {
 			if (config.type !== "open")
-				return yield* Effect.fail(new InvalidKeyAction("config.type"));
-			if (Option.isNone(adapters.application))
-				return yield* Effect.fail(missing());
+				return yield* new InvalidKeyAction("config.type");
+			if (Option.isNone(adapters.application)) return yield* missing();
 			return yield* adapters.application.value.launchApplication(
 				config.actions[0].value,
 			);
 		}
 		case "media": {
 			if (config.type === "vol")
-				return yield* Effect.fail(new KeyFunctionUnavailable("knob-routing"));
+				return yield* new KeyFunctionUnavailable("knob-routing");
 			const decoded = Schema.decodeUnknownEither(
 				Schema.Struct({ type: Schema.Literal("key"), value: MediaCommand }),
 			)("actions" in config ? config.actions[0] : undefined);
 			if (Either.isLeft(decoded))
-				return yield* Effect.fail(
-					new InvalidKeyAction("config.actions", decoded.left),
-				);
+				return yield* new InvalidKeyAction("config.actions", decoded.left);
 			const command = decoded.right.value;
-			if (Option.isNone(adapters.media)) return yield* Effect.fail(missing());
+			if (Option.isNone(adapters.media)) return yield* missing();
 			if (!adapters.media.value.supportedCommands.has(command))
-				return yield* Effect.fail(
-					new KeyFunctionUnavailable("unsupported-command"),
-				);
+				return yield* new KeyFunctionUnavailable("unsupported-command");
 			return yield* adapters.media.value.sendMedia(command);
 		}
 		default:
-			return yield* Effect.fail(new KeyFunctionUnavailable("owning-runtime"));
+			return yield* new KeyFunctionUnavailable("owning-runtime");
 	}
 });
 
@@ -158,9 +151,7 @@ export class ActionService extends Effect.Service<ActionService>()(
 			): Effect.fn.Return<ActionDispatchResult, ActionError> {
 				const decoded = Schema.decodeUnknownEither(ActionActivation)(input);
 				if (Either.isLeft(decoded))
-					return yield* Effect.fail(
-						new InvalidKeyAction("activation", decoded.left),
-					);
+					return yield* new InvalidKeyAction("activation", decoded.left);
 				const event = decoded.right;
 				const committed = yield* profiles.readCommitted(event.deviceId);
 				if (
@@ -197,7 +188,7 @@ export class ActionService extends Effect.Service<ActionService>()(
 				if (!accepted) return "ignored";
 				if (!key) return "ignored";
 				const action = validateAction(key.childrenName, key.config);
-				if (Either.isLeft(action)) return yield* Effect.fail(action.left);
+				if (Either.isLeft(action)) return yield* action.left;
 				if (action.right.type === "hotkeySwitch") {
 					const actionConfig = action.right;
 					yield* Effect.gen(function* () {

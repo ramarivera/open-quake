@@ -96,11 +96,9 @@ function setup(recoveredDuration = 2500, effectiveConfig?: MeetingConfig) {
 				nextSave = Effect.void;
 				yield* wait;
 				if (failSave)
-					return yield* Effect.fail(
-						meetingError(
-							"StorageFailed",
-							new Error("private transcript sk-secret"),
-						),
+					return yield* meetingError(
+						"StorageFailed",
+						new Error("private transcript sk-secret"),
 					);
 				stored = next;
 			}),

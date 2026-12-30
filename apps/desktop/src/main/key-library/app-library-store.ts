@@ -25,11 +25,9 @@ export function appLibraryStore(path: string) {
 				catch: (cause) => ProfileWriteFailed.fromCause(cause),
 			});
 			if (Buffer.byteLength(encoded, "utf8") > APP_LIBRARY_MAX_BYTES)
-				return yield* Effect.fail(
-					AppLibrarySizeLimitExceeded.fromCause({
-						operation: "app-library.write",
-					}),
-				);
+				return yield* AppLibrarySizeLimitExceeded.fromCause({
+					operation: "app-library.write",
+				});
 			yield* Effect.tryPromise({
 				try: async () => {
 					await mkdir(dirname(path), { recursive: true });
@@ -83,8 +81,9 @@ export function appLibraryStore(path: string) {
 	) {
 		const old = yield* read();
 		if (old.revision !== revision)
-			return yield* Effect.fail(
-				ProfileRevisionConflict.forRevisions(revision, old.revision),
+			return yield* ProfileRevisionConflict.forRevisions(
+				revision,
+				old.revision,
 			);
 		const groups = yield* Effect.try({
 			try: () => Schema.decodeUnknownSync(AppLibraryGroups)(input),

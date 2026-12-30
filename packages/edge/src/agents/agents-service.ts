@@ -420,9 +420,7 @@ export class AgentsService extends Effect.Service<AgentsService>()(
 							).pipe(
 								Effect.catchAll((error) =>
 									rollback.pipe(
-										Effect.catchAll((cause) =>
-											Effect.fail(new AgentRollbackFailed(cause)),
-										),
+										Effect.mapError((cause) => new AgentRollbackFailed(cause)),
 										Effect.zipRight(Effect.fail(error)),
 									),
 								),

@@ -162,11 +162,12 @@ describe("profile conductor", () => {
 			const storage = memoryStorage();
 			return Effect.gen(function* () {
 				const service = yield* ProfileService;
-				const results = yield* Effect.all(
+				const results = yield* Effect.forEach(
 					[
 						service.saveProfile(validRequest(4, "First")),
 						service.saveProfile(validRequest(4, "Second")),
-					].map(Effect.either),
+					],
+					Effect.either,
 					{ concurrency: "unbounded" },
 				);
 				expect(results.filter(Either.isRight)).toHaveLength(1);

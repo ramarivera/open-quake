@@ -60,7 +60,7 @@ export function makeHermesRuntimeAdapter(
 			connection.kind !== "hermes" ||
 			!Schema.is(RuntimeConnection)(connection)
 		)
-			return yield* Effect.fail(new RuntimeConnectionInvalid());
+			return yield* new RuntimeConnectionInvalid();
 		const reference = connection.credentialRef;
 		const resolveCredential =
 			reference === undefined
@@ -164,24 +164,24 @@ export function makeHermesRuntimeAdapter(
 					request.connectionId !== connection.id ||
 					request.messages.at(-1)?.role !== "user"
 				)
-					return yield* Effect.fail(new RuntimeConnectionInvalid());
+					return yield* new RuntimeConnectionInvalid();
 				if (request.agentId !== undefined)
-					return yield* Effect.fail(new RuntimeCapabilityUnsupported());
+					return yield* new RuntimeCapabilityUnsupported();
 				if (
 					request.sessionId !== undefined &&
 					unsafeSessionId(request.sessionId)
 				)
-					return yield* Effect.fail(new RuntimeConnectionInvalid());
+					return yield* new RuntimeConnectionInvalid();
 				const remote = yield* discovery(connection);
 				if (
 					remote.features.chat_completions !== true ||
 					remote.features.chat_completions_streaming !== true
 				)
-					return yield* Effect.fail(new RuntimeCapabilityUnsupported());
+					return yield* new RuntimeCapabilityUnsupported();
 				if (request.modelId !== undefined) {
 					const models = yield* listModels(connection);
 					if (!models.some(({ id }) => id === request.modelId))
-						return yield* Effect.fail(new RuntimeCapabilityUnsupported());
+						return yield* new RuntimeCapabilityUnsupported();
 				}
 				const response: RuntimeHttpResponse = yield* execute(
 					connection,
@@ -212,7 +212,7 @@ export function makeHermesRuntimeAdapter(
 					}) ||
 						unsafeSessionId(sessionId))
 				)
-					return yield* Effect.fail(new RuntimeProtocolInvalid());
+					return yield* new RuntimeProtocolInvalid();
 				const state = { finished: false, done: false };
 				const events = parseSse(response, options.limits).pipe(
 					Stream.takeUntil(isHermesDone),

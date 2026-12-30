@@ -497,7 +497,7 @@ it.effect(
 		const envelope = {
 			...seed(),
 			profiles: [seed().profiles[0], ...builtinProfiles("darwin")],
-		} satisfies typeof ProfileEnvelope.Type;
+		} satisfies ProfileEnvelope;
 		const f = setup(false, envelope);
 		return Effect.gen(function* () {
 			const editor = yield* KeyEditing;

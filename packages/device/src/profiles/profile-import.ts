@@ -145,7 +145,7 @@ export function inspectProfileImport(
 			report("invalid-field", path, true);
 			return input;
 		}
-		const next: Record<string, typeof ProfileJson.Type> = {
+		const next: Record<string, ProfileJson> = {
 			...config,
 			size: config.size ?? [1, 1],
 			display: config.display ?? true,

@@ -48,14 +48,12 @@ export class KeyEditing extends Effect.Service<KeyEditing>()(
 			> {
 				const profile = yield* profiles.getProfile(target.profileId);
 				if (profile.revision !== target.revision)
-					return yield* Effect.fail(
-						ProfileRevisionConflict.forRevisions(
-							target.revision,
-							profile.revision,
-						),
+					return yield* ProfileRevisionConflict.forRevisions(
+						target.revision,
+						profile.revision,
 					);
 				if (!profile.pages.some((page) => page.id === target.pageId))
-					return yield* Effect.fail(ProfileNotFound.fromCause(undefined));
+					return yield* ProfileNotFound.fromCause(undefined);
 				return profile;
 			});
 			const preview = Effect.fn("KeyEditing.preview")(function* (
@@ -68,18 +66,14 @@ export class KeyEditing extends Effect.Service<KeyEditing>()(
 				const profile = yield* locate(target);
 				const decoded = Schema.decodeUnknownEither(ProfileKey)(input);
 				if (decoded._tag === "Left" || decoded.right.keyCode !== target.keyCode)
-					return yield* Effect.fail(
-						ProfileValidationFailed.fromCause(undefined),
-					);
+					return yield* ProfileValidationFailed.fromCause(undefined);
 				const key = decoded.right;
 				if (
 					key.config.userModifiedAlterTitle &&
 					Option.isSome(key.config.alterTitle) &&
 					titleWeight(key.config.alterTitle.value.text) > 20
 				)
-					return yield* Effect.fail(
-						ProfileValidationFailed.fromCause(undefined),
-					);
+					return yield* ProfileValidationFailed.fromCause(undefined);
 				const original = profile.pages
 					.find((p) => p.id === target.pageId)
 					?.keys.find((k) => k.keyCode === target.keyCode);
@@ -88,18 +82,14 @@ export class KeyEditing extends Effect.Service<KeyEditing>()(
 					key.config.userModifiedTitle &&
 					key.config.title.text !== original?.config.title.text
 				)
-					return yield* Effect.fail(
-						ProfileValidationFailed.fromCause(undefined),
-					);
+					return yield* ProfileValidationFailed.fromCause(undefined);
 				if (
 					original &&
 					!geometry.placement &&
 					original.config.type !== key.config.type &&
 					!keyEditable(original, "allowDelete")
 				)
-					return yield* Effect.fail(
-						ProfileValidationFailed.fromCause(undefined),
-					);
+					return yield* ProfileValidationFailed.fromCause(undefined);
 
 				const result = editKeyLayout(
 					profile.pages.find((p) => p.id === target.pageId)?.keys ?? [],
@@ -120,9 +110,7 @@ export class KeyEditing extends Effect.Service<KeyEditing>()(
 					next,
 				);
 				if (valid._tag === "Left")
-					return yield* Effect.fail(
-						ProfileValidationFailed.fromCause(valid.left),
-					);
+					return yield* ProfileValidationFailed.fromCause(valid.left);
 				yield* Ref.set(
 					pending,
 					Option.some({ target, key, pageKeys: result.keys }),
@@ -147,14 +135,11 @@ export class KeyEditing extends Effect.Service<KeyEditing>()(
 						const profile = envelope.profiles.find(
 							(p) => p.id === target.profileId,
 						);
-						if (!profile)
-							return yield* Effect.fail(ProfileNotFound.fromCause(undefined));
+						if (!profile) return yield* ProfileNotFound.fromCause(undefined);
 						if (profile.revision !== target.revision)
-							return yield* Effect.fail(
-								ProfileRevisionConflict.forRevisions(
-									target.revision,
-									profile.revision,
-								),
+							return yield* ProfileRevisionConflict.forRevisions(
+								target.revision,
+								profile.revision,
 							);
 						const original = profile.pages
 							.find((p) => p.id === target.pageId)
@@ -186,9 +171,7 @@ export class KeyEditing extends Effect.Service<KeyEditing>()(
 								JSON.stringify(Option.getOrUndefined(key.config.subActions)) ===
 									JSON.stringify(defaults.subActions);
 							if (validated._tag === "Left" && !unconfiguredTemplate)
-								return yield* Effect.fail(
-									ProfileValidationFailed.fromCause(validated.left),
-								);
+								return yield* ProfileValidationFailed.fromCause(validated.left);
 						}
 						const next = {
 							...(pageKeys
@@ -269,7 +252,7 @@ export class KeyEditing extends Effect.Service<KeyEditing>()(
 			): Effect.fn.Return<void, ProfileRepositoryError> {
 				const draft = yield* Ref.get(pending);
 				if (Option.isNone(draft) || draft.value.target.token !== token)
-					return yield* Effect.fail(ProfileNotFound.fromCause(undefined));
+					return yield* ProfileNotFound.fromCause(undefined);
 				const { target, key, pageKeys } = draft.value;
 				yield* commit(target, key, pageKeys);
 				yield* Ref.set(pending, Option.none());
@@ -282,9 +265,7 @@ export class KeyEditing extends Effect.Service<KeyEditing>()(
 					.find((p) => p.id === target.pageId)
 					?.keys.find((k) => k.keyCode === target.keyCode);
 				if (!key || !keyEditable(key, "allowDelete"))
-					return yield* Effect.fail(
-						ProfileValidationFailed.fromCause(undefined),
-					);
+					return yield* ProfileValidationFailed.fromCause(undefined);
 				yield* commit(target, createEmptyProfileKey(target.keyCode));
 				yield* Ref.set(pending, Option.none());
 			});

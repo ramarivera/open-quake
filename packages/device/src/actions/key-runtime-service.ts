@@ -402,7 +402,7 @@ export class KeyRuntime extends Effect.Service<KeyRuntime>()(
 						"release",
 						contact.activation,
 					);
-					if (Either.isLeft(pressed)) return yield* Effect.fail(pressed.left);
+					if (Either.isLeft(pressed)) return yield* pressed.left;
 					return releaseWork ?? pressed.right;
 				}
 				if (kind === "down" && contacts.has(control))
@@ -438,9 +438,7 @@ export class KeyRuntime extends Effect.Service<KeyRuntime>()(
 					};
 					if (key.config.type === "hotkey") {
 						if (!port.holdHotkey)
-							return yield* Effect.fail(
-								new KeyFunctionUnavailable("adapter-missing"),
-							);
+							return yield* new KeyFunctionUnavailable("adapter-missing");
 						const release = yield* port.holdHotkey(key, activation);
 						contacts.set(control, { key, activation, release });
 					} else contacts.set(control, { key, activation });
@@ -578,9 +576,7 @@ export class KeyRuntime extends Effect.Service<KeyRuntime>()(
 				if (type === "hotkeySwitch") {
 					const decoded = Schema.decodeUnknownEither(HotkeySwitchConfig)(input);
 					if (decoded._tag === "Left")
-						return yield* Effect.fail(
-							new InvalidKeyAction("config.actions", decoded.left),
-						);
+						return yield* new InvalidKeyAction("config.actions", decoded.left);
 					const state = alternates.get(identity) ?? 0;
 					yield* port.execute(
 						{
@@ -615,8 +611,9 @@ export class KeyRuntime extends Effect.Service<KeyRuntime>()(
 						type: canonical,
 					});
 					if (validated._tag === "Left")
-						return yield* Effect.fail(
-							new InvalidKeyAction("config.actions", validated.left),
+						return yield* new InvalidKeyAction(
+							"config.actions",
+							validated.left,
 						);
 					const number =
 						validated.right.type === "goToPage"
@@ -692,8 +689,9 @@ export class KeyRuntime extends Effect.Service<KeyRuntime>()(
 					if (type === "timer") {
 						const decoded = Schema.decodeUnknownEither(TimerConfig)(input);
 						if (decoded._tag === "Left")
-							return yield* Effect.fail(
-								new InvalidKeyAction("config.actions", decoded.left),
+							return yield* new InvalidKeyAction(
+								"config.actions",
+								decoded.left,
 							);
 						const duration = decoded.right.actions.find(
 							(a) => a.type === "time",
@@ -702,7 +700,7 @@ export class KeyRuntime extends Effect.Service<KeyRuntime>()(
 							(a) => a.type === "sound",
 						)?.value;
 						if (typeof duration !== "number")
-							return yield* Effect.fail(new InvalidKeyAction("config.actions"));
+							return yield* new InvalidKeyAction("config.actions");
 						// Join the display writer before the native timer takes ownership.
 						const displayTimer = displayTimers.get(identity);
 						if (displayTimer) {
@@ -757,8 +755,9 @@ export class KeyRuntime extends Effect.Service<KeyRuntime>()(
 							normalizeSequenceWebsites(input, key.config.title.text),
 						);
 						if (decoded._tag === "Left")
-							return yield* Effect.fail(
-								new InvalidKeyAction("config.actions", decoded.left),
+							return yield* new InvalidKeyAction(
+								"config.actions",
+								decoded.left,
 							);
 						// Validate the entire sequence before the first host effect.
 						for (const step of decoded.right.subActions) {
@@ -774,9 +773,7 @@ export class KeyRuntime extends Effect.Service<KeyRuntime>()(
 							} else if (
 								validateAction(step.config.type, step.config)._tag === "Left"
 							)
-								return yield* Effect.fail(
-									new InvalidKeyAction("config.actions"),
-								);
+								return yield* new InvalidKeyAction("config.actions");
 						}
 						work = Effect.gen(function* () {
 							const steps = decoded.right.subActions;
@@ -812,8 +809,7 @@ export class KeyRuntime extends Effect.Service<KeyRuntime>()(
 										return yield* new KeyFunctionUnavailable("owning-runtime");
 								} else {
 									const action = validateAction(config.type, config);
-									if (action._tag === "Left")
-										return yield* Effect.fail(action.left);
+									if (action._tag === "Left") return yield* action.left;
 									if (action.right.type === "homeAssistant") {
 										if (!port.executeOwned)
 											return yield* new HostActionFailed(
@@ -900,8 +896,7 @@ export class KeyRuntime extends Effect.Service<KeyRuntime>()(
 							Option.getOrElse(key.childrenName, () => type),
 							input,
 						);
-						if (validated._tag === "Left")
-							return yield* Effect.fail(validated.left);
+						if (validated._tag === "Left") return yield* validated.left;
 					}
 					// Reserve the committed press atomically, then await network work
 					// outside the input lock. Reset owns the scoped fiber's lifetime.
@@ -955,7 +950,7 @@ export class KeyRuntime extends Effect.Service<KeyRuntime>()(
 					Option.getOrElse(key.childrenName, () => type),
 					input,
 				);
-				if (action._tag === "Left") return yield* Effect.fail(action.left);
+				if (action._tag === "Left") return yield* action.left;
 				yield* port.execute(action.right, deviceId);
 			});
 			const displayEvent = Effect.fn("KeyRuntime.displayEvent")(function* (
@@ -1237,7 +1232,7 @@ export class KeyRuntime extends Effect.Service<KeyRuntime>()(
 				for (const key of alternates.keys())
 					if (!deviceId || JSON.parse(key)[0] === deviceId)
 						alternates.delete(key);
-				if (releaseError) return yield* Effect.fail(releaseError);
+				if (releaseError) return yield* releaseError;
 			});
 			const prepareActivation = Effect.fn("KeyRuntime.prepareActivation")(
 				(

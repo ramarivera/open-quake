@@ -383,10 +383,9 @@ function fakeSocket(transcript = "file transcript") {
 					}
 				}),
 			receive: Queue.take(queue).pipe(
-				Effect.flatMap((item) =>
-					item === "disconnect"
-						? Effect.fail(new AiProtocolInvalid())
-						: Effect.succeed(item),
+				Effect.filterOrFail(
+					(item) => item !== "disconnect",
+					() => new AiProtocolInvalid(),
 				),
 			),
 			close: Effect.sync(() => {
@@ -660,7 +659,7 @@ describe("file and live realtime ownership", () => {
 				);
 				yield* live.stopTranslation();
 				yield* TestClock.adjust(500);
-				yield* Effect.all(fibers.map(Fiber.join));
+				yield* Effect.forEach(fibers, Fiber.join);
 				expect(s.connections()).toBe(1);
 			}),
 	);

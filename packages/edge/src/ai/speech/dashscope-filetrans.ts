@@ -256,7 +256,7 @@ export function dashscopeFiletrans(options: {
 			return yield* rejectTask(ref, state, task.output.code);
 		}
 		const bodies: unknown[] = [];
-		const segments: (typeof Segment.Type)[] = [];
+		const segments: Segment[] = [];
 		for (const item of task.output.results ?? []) {
 			const entry = object(item);
 			if (entry.subtask_status !== "SUCCEEDED")

@@ -117,7 +117,7 @@ export function makeRuntimeHttpTransport(
 					() =>
 						response.body?.cancel().catch(() => undefined) ?? Promise.resolve(),
 				);
-				return yield* Effect.fail(new RuntimeProtocolInvalid());
+				return yield* new RuntimeProtocolInvalid();
 			}
 			const source = response.body;
 			const body = source

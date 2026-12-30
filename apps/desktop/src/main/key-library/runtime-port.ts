@@ -191,9 +191,7 @@ export const desktopKeyRuntimePort = (
 						}
 						const session = hardware(deviceId);
 						if (!session)
-							return yield* Effect.fail(
-								new HostActionFailed("keyboard-unavailable"),
-							);
+							return yield* new HostActionFailed("keyboard-unavailable");
 						yield* hardwareKeyboardAdapter(
 							session,
 							hostKeyboardAvailable()
@@ -283,8 +281,8 @@ export const desktopKeyRuntimePort = (
 								catch: (cause) => new HostActionFailed(cause),
 							});
 							if (formats.some((format) => !supported.has(format)))
-								return yield* Effect.fail(
-									new HostActionFailed("unsupported-clipboard-format"),
+								return yield* new HostActionFailed(
+									"unsupported-clipboard-format",
 								);
 							const before = yield* Effect.try({
 								try: () => ({
@@ -542,7 +540,7 @@ export const desktopKeyRuntimePort = (
 							Schema.encodeSync(ProfileKeySchema)(key).config,
 						);
 						if (decoded._tag === "Left")
-							return yield* Effect.fail(new HostActionFailed(decoded.left));
+							return yield* new HostActionFailed(decoded.left);
 						const chord = decoded.right.actions[0].value;
 						if (
 							chord === "printscreen" ||
@@ -560,14 +558,12 @@ export const desktopKeyRuntimePort = (
 						}
 						const encoded = encodeDeviceChord(chord);
 						if (encoded._tag === "Left")
-							return yield* Effect.fail(new HostActionFailed(encoded.left));
+							return yield* new HostActionFailed(encoded.left);
 
 						if (mock) return Effect.void;
 						const session = hardware(activation.deviceId);
 						if (!session)
-							return yield* Effect.fail(
-								new HostActionFailed("keyboard-unavailable"),
-							);
+							return yield* new HostActionFailed("keyboard-unavailable");
 						const snapshot = yield* session
 							.snapshot()
 							.pipe(Effect.mapError((cause) => new HostActionFailed(cause)));

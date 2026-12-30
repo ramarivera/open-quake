@@ -141,7 +141,7 @@ export const ClockFilesLive = Layer.succeed(ClockFiles, {
 			try: () => readFile(path, "utf8"),
 			catch: (cause) => cause,
 		}).pipe(
-			Effect.map(Option.some),
+			Effect.asSome,
 			Effect.catchAll((cause) =>
 				isMissing(cause)
 					? Effect.succeed(Option.none<string>())

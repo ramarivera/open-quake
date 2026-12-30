@@ -146,7 +146,7 @@ export class AiProviderService extends Effect.Service<AiProviderService>()(
 			return {
 				file: Effect.fn("AiProviderService.file")(function* (
 					input: unknown,
-				): Effect.fn.Return<typeof FileResult.Type, AiError> {
+				): Effect.fn.Return<FileResult, AiError> {
 					const request = yield* Schema.decodeUnknown(FileRequest, {
 						onExcessProperty: "error",
 					})(input).pipe(

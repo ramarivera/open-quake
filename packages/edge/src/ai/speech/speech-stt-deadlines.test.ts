@@ -72,7 +72,7 @@ describe("recognition phase deadlines include transport sends", () => {
 											);
 										if (first && action === stall) {
 											yield* Deferred.succeed(stalled, undefined);
-											yield* Effect.never.pipe(
+											return yield* Effect.never.pipe(
 												Effect.ensuring(
 													Effect.sync(() => {
 														interrupted++;

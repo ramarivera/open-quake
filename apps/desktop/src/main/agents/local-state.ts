@@ -60,7 +60,7 @@ export function createLocalAgentState(path: string) {
 		if ((await lstat(path)).isSymbolicLink() || (await realpath(path)) !== path)
 			throw new AgentStorageFailed();
 	};
-	const defaults: typeof ServiceSettings.Type = {
+	const defaults: ServiceSettings = {
 		port: 18789,
 		logLevel: "info",
 		autoStart: false,
@@ -139,7 +139,7 @@ export function createLocalAgentState(path: string) {
 		readSettings,
 		stateDirectory,
 		mutateConfig,
-		saveSettings: (settings: typeof ServiceSettings.Type) =>
+		saveSettings: (settings: ServiceSettings) =>
 			exclusive(async () => {
 				Schema.decodeUnknownSync(ServiceSettings)(settings, {
 					onExcessProperty: "error",

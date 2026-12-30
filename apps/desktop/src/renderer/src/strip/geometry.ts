@@ -267,10 +267,10 @@ const compareAnchors = (a: ProfileKey, b: ProfileKey): number => {
 	return ar - br || ac - bc;
 };
 const hasSubElementsFlag = (key: ProfileKey): boolean =>
-	Option.match(key.config.compatibility, {
-		onNone: () => false,
-		onSome: (compatibility) => compatibility.hasTouchableSubElements === true,
-	});
+	Option.exists(
+		key.config.compatibility,
+		(compatibility) => compatibility.hasTouchableSubElements === true,
+	);
 
 function placeTile(
 	key: ProfileKey,

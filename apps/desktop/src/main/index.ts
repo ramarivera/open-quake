@@ -1490,7 +1490,7 @@ if (!app.requestSingleInstanceLock()) {
 											yield* Effect.addFinalizer(() =>
 												Effect.promise(() => input),
 											);
-											yield* Effect.never;
+											return yield* Effect.never;
 										}),
 									),
 								);

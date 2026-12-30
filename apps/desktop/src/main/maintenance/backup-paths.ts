@@ -60,7 +60,7 @@ export function backupPaths(files: ArchiveFiles, destination: string) {
 		}
 		return value;
 	};
-	const rewrite = (value: typeof ProfileJson.Type): typeof ProfileJson.Type => {
+	const rewrite = (value: ProfileJson): ProfileJson => {
 		if (typeof value === "string") return path(value);
 		if (Array.isArray(value)) return value.map(rewrite);
 		if (value && typeof value === "object")

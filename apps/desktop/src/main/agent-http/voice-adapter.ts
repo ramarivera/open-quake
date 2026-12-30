@@ -111,9 +111,7 @@ export const createAgentHttpVoiceAdapter = Effect.fn(
 				(yield* options
 					.selected()
 					.pipe(
-						Effect.catchAll((cause) =>
-							Effect.fail(new VoiceRuntimeUnavailable(cause)),
-						),
+						Effect.mapError((cause) => new VoiceRuntimeUnavailable(cause)),
 					));
 			const selectedGeneration = options.generation();
 			return yield* lock.withPermits(1)(

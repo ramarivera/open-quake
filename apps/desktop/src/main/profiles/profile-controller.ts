@@ -212,7 +212,7 @@ export const makeProfileController = Effect.fn("ProfileDesktop.controller")(
 				!command.trim()
 			)
 				return false;
-			const owns = (env: typeof ProfileEnvelope.Type) => {
+			const owns = (env: ProfileEnvelope) => {
 				const p = env.profiles.find((p) => p.id === activation.profileId);
 				const saved = p?.pages
 					.find((p) => p.id === activation.pageId)

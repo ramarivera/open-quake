@@ -127,11 +127,9 @@ export function integrationProfiles<R>(
 						!library.rows.length ||
 						weightedNameLength(library.name.trim()) > 10
 					)
-						return yield* Effect.fail(
-							new InputRejected(
-								undefined,
-								"Profile name must contain at most 10 characters",
-							),
+						return yield* new InputRejected(
+							undefined,
+							"Profile name must contain at most 10 characters",
 						);
 					const id = `shortcuts-${library.id}`;
 					const repository = yield* ProfileRepository;
@@ -139,9 +137,7 @@ export function integrationProfiles<R>(
 						Effect.gen(function* () {
 							const old = current.profiles.find((p) => p.id === id);
 							if (!old && visibleProfiles(current).length >= PROFILE_LIMIT)
-								return yield* Effect.fail(
-									new InputRejected(undefined, "Profile capacity"),
-								);
+								return yield* new InputRejected(undefined, "Profile capacity");
 							const pages = Array.from(
 								{ length: Math.ceil(library.rows.length / 16) },
 								(_, page) => ({
@@ -211,8 +207,9 @@ export function integrationProfiles<R>(
 								name: library.name,
 							});
 							if (checked._tag === "rejected")
-								return yield* Effect.fail(
-									new InputRejected(undefined, `Profile ${checked.reason}`),
+								return yield* new InputRejected(
+									undefined,
+									`Profile ${checked.reason}`,
 								);
 							return next;
 						}),
@@ -231,9 +228,7 @@ export function integrationProfiles<R>(
 							);
 							const page = profile?.pages.find((p) => p.id === target.pageId);
 							if (!profile || !page || /^\d+-/.test(profile.id))
-								return yield* Effect.fail(
-									new InputRejected(undefined, "profile key"),
-								);
+								return yield* new InputRejected(undefined, "profile key");
 							const previous = page.keys.find(
 								(k) => k.keyCode === target.keyCode,
 							);

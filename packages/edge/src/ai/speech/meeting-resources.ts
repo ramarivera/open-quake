@@ -43,7 +43,7 @@ export interface MeetingResources {
 	readonly artifacts: (
 		ref: string,
 		raw: unknown,
-		segments: readonly (typeof Segment.Type)[],
+		segments: readonly Segment[],
 	) => Effect.Effect<void, MeetingError>;
 }
 export interface MeetingConnection {
@@ -55,6 +55,6 @@ export interface MeetingConnection {
 	readonly realtime: string;
 }
 export type ResolveMeetingConnection = (
-	config: typeof MeetingConfig.Type,
+	config: MeetingConfig,
 	translation?: boolean,
 ) => Effect.Effect<MeetingConnection, MeetingError>;

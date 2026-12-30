@@ -47,7 +47,7 @@ export const makeMacMedia = (
 				"--now",
 			]).pipe(Effect.flatMap((text) => parseMacMedia(text, cover)));
 			const listed = yield* macSessions(run).pipe(
-				Effect.catchAll(() => Effect.succeed(null)),
+				Effect.orElseSucceed(() => null),
 			);
 			const sessions = [...(listed?.sessions ?? [])].map((s) =>
 				s.id === reading?.session.id

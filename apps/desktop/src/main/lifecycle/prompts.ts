@@ -106,9 +106,9 @@ export const makeDisplayPrompts = Effect.fn("DisplayPrompts.make")(function* (
 			if (response === 0) {
 				const result = yield* edges.native("fix", display);
 				if (result !== "applied")
-					return yield* Effect.fail(
-						new DisplayOperationFailed({ operation: "arrangement-result" }),
-					);
+					return yield* new DisplayOperationFailed({
+						operation: "arrangement-result",
+					});
 				if (!seeded && edges.arrangement) {
 					yield* edges.arrangement.save();
 					seeded = true;

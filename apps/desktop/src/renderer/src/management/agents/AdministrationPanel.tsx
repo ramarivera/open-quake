@@ -16,7 +16,7 @@ export function AdministrationPanel({
 	readonly busy: boolean;
 }) {
 	const copy = useAgentsCopy().administration;
-	const [settings, setSettings] = useState<typeof ServiceSettings.Type>();
+	const [settings, setSettings] = useState<ServiceSettings>();
 	const [unavailable, setUnavailable] = useState("");
 	const [restart, setRestart] = useState(false);
 	const [clear, setClear] = useState(false);

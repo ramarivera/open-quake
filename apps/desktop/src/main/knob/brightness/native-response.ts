@@ -25,10 +25,8 @@ export const decodeBrightness = (
 		try: () => Schema.decodeUnknownSync(Schema.parseJson(response))(output),
 		catch: KnobDispatchFailed.fromCause,
 	}).pipe(
-		Effect.flatMap(
-			(value): Effect.Effect<BrightnessReading, KnobError> =>
-				value.supported
-					? Effect.succeed(value)
-					: Effect.fail(KnobCapabilityUnavailable.fromCause()),
+		Effect.filterOrFail(
+			(value) => value.supported,
+			() => KnobCapabilityUnavailable.fromCause(),
 		),
 	);

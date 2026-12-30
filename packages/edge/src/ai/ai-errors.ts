@@ -180,7 +180,7 @@ export class AiCapabilityUnsupported extends Schema.TaggedError<AiCapabilityUnsu
 	{ ...fields(AiErrors.CapabilityUnsupported), capability: Capability },
 ) {
 	declare readonly originalCause: unknown;
-	constructor(capability: typeof Capability.Type, cause: unknown = undefined) {
+	constructor(capability: Capability, cause: unknown = undefined) {
 		super({ ...props(AiErrors.CapabilityUnsupported, cause), capability });
 		retain(this, cause);
 	}

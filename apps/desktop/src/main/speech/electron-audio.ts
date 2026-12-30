@@ -153,10 +153,7 @@ const Batch = Schema.Struct({
 		}),
 	),
 	done: Schema.Boolean,
-	failed: Schema.Union(
-		Schema.Literal(false),
-		Schema.Literal("overflow", "recorder"),
-	),
+	failed: Schema.Literal(false, "overflow", "recorder"),
 });
 const boundary = <A>(run: () => Promise<A>) =>
 	Effect.tryPromise({ try: run, catch: (cause) => new AiUnavailable(cause) });
@@ -224,22 +221,20 @@ export function createElectronCaptureDriver(
 				}).pipe(
 					// Startup hasn't returned a CaptureSession yet, so captureFrames'
 					// acquisition finalizer can't close it. Own failed acquisition here.
-					Effect.onExit((exit) =>
-						Exit.isFailure(exit)
-							? Effect.tryPromise({
-									try: close,
-									catch: (cause) =>
-										new DesktopSpeechError(
-											"RecorderUnavailable",
-											"recorder",
-											cause,
-										),
-								}).pipe(
-									Effect.catchTag("DesktopSpeechError", (error) =>
-										Effect.logWarning(error),
-									),
-								)
-							: Effect.void,
+					Effect.onError(() =>
+						Effect.tryPromise({
+							try: close,
+							catch: (cause) =>
+								new DesktopSpeechError(
+									"RecorderUnavailable",
+									"recorder",
+									cause,
+								),
+						}).pipe(
+							Effect.catchTag("DesktopSpeechError", (error) =>
+								Effect.logWarning(error),
+							),
+						),
 					),
 				);
 				return {

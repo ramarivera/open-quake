@@ -476,7 +476,7 @@ export class HardwareControls extends Effect.Service<HardwareControls>()(
 														level: preferences.alertVolume,
 													}).pipe(Effect.uninterruptible);
 													yield* Deferred.succeed(started, undefined);
-													yield* Effect.never;
+													return yield* Effect.never;
 												}).pipe(Effect.ensuring(silence)),
 											)
 											.pipe(

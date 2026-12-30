@@ -321,10 +321,9 @@ export function desktopKnobAdapters(
 						deviceId() === serial && bindings.hardware?.() === hardware,
 				};
 				if (context.session.deviceId !== serial)
-					return yield* Effect.fail(KnobSessionStale.fromCause());
+					return yield* KnobSessionStale.fromCause();
 				const envelope = yield* read;
-				if (!scope.isCurrent())
-					return yield* Effect.fail(KnobSessionStale.fromCause());
+				if (!scope.isCurrent()) return yield* KnobSessionStale.fromCause();
 				const profile = envelope.profiles.find((p) => p.id === profileId);
 				if (!profile) return yield* unavailable;
 				let next: ProfileEnvelope = {
@@ -347,8 +346,7 @@ export function desktopKnobAdapters(
 								? KnobSessionStale.fromCause()
 								: KnobDispatchFailed.fromCause(cause),
 					});
-				if (!scope.isCurrent())
-					return yield* Effect.fail(KnobSessionStale.fromCause());
+				if (!scope.isCurrent()) return yield* KnobSessionStale.fromCause();
 				catalog = visibleProfiles(next);
 				locale = bindings.locale?.() ?? "en";
 				context = makeContext(next, profileId);

@@ -135,9 +135,7 @@ export const IntegrationReply = Schema.Union(
 export type IntegrationReply = typeof IntegrationReply.Type;
 export interface IntegrationsBridge {
 	readonly request: (request: IntegrationRequest) => Promise<IntegrationReply>;
-	readonly onHaLive: (
-		receive: (live: typeof HaLive.Type) => void,
-	) => () => void;
+	readonly onHaLive: (receive: (live: HaLive) => void) => () => void;
 }
 declare global {
 	interface Window {

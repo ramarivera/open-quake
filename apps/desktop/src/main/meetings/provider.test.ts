@@ -110,7 +110,7 @@ for (const blockedSend of [false, true]) {
 										if (event.type === "input_audio_buffer.append") {
 											appends++;
 											yield* Deferred.succeed(firstAudio, undefined);
-											if (blockedSend) yield* Effect.never;
+											if (blockedSend) return yield* Effect.never;
 										}
 									}),
 								receive: Queue.take(queue),

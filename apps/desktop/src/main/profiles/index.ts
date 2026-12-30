@@ -467,7 +467,7 @@ export function prepareProfiles(
 			const monitor = runtime.runFork(
 				Effect.gen(function* () {
 					yield* controller.pipe(Effect.retry(Schedule.spaced(2000)));
-					yield* (yield* ProfileSwitching).poll;
+					return yield* (yield* ProfileSwitching).poll;
 				}),
 			);
 			const startupSweep = runtime.runFork(
@@ -631,10 +631,7 @@ export function prepareProfiles(
 								yield* controller;
 								const envelope = yield* ProfileManager.read();
 								const source = envelope.profiles.find((p) => p.id === id);
-								if (!source)
-									return yield* Effect.fail(
-										ProfileNotFound.fromCause(undefined),
-									);
+								if (!source) return yield* ProfileNotFound.fromCause(undefined);
 								const profile = translateProfile(source, locale);
 								return yield* Effect.tryPromise({
 									try: async () => {
