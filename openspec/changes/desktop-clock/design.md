@@ -18,7 +18,7 @@ Recovered sources this design copies from:
 - `RS/shared/clockThemePatch.js`: narrow theme patch and its failure reasons.
 - `RS/views/Components/UnitControl.vue:1859-1889`: `clock-style:set-theme` call and rollback.
 - `V/locales/locale-*.json`: `dkDesktopClockLang.*` and `settings.clock*` strings in 8 languages.
-- `V/app-resources/clock-bg/theme-*.jpg` + `README.md`: DK's built-in art (reference only, see decision 2).
+- `V/app-resources/clock-bg/theme-*.jpg` + `README.md`: composition references for the five scenes in decision 2. DK-Suite's README says DecoKee generated the JPEGs with OpenAI ImageGen.
 
 ## Goals / Non-Goals
 
@@ -30,13 +30,14 @@ Non-goals: weather and now-playing cards (`open-quake-lih.7`); the grid itself (
 
 1. **Geometry, type and material are copied verbatim.** Stage 1920×480, `padding: 0 64px`, flex row centred. Date rail 240×300 at x 80. Flip block of four 160×300 cards with 14 px gaps and a colon column, centred by auto margins in the space between rail and right slot. Right slot 564 wide with `margin-right: 16`. Glass tokens, tint table, scrim gradients, font stack and every size/weight/letter-spacing come from the recovered CSS. The right slot collapses to zero width when no card is present, exactly as DK's flex layout does when weather and music are off. In that case the flip block centres at x ≈ 1080, not 798.
 
-2. **Built-in art is our own.** DK's five JPEGs ship inside a proprietary app bundle with no licence grant. Its README says DecoKee generated them with OpenAI ImageGen. Licensing is unclear, so open-quake does not copy them. It ships its own equivalents: deterministic SVG scenes built by pure TypeScript (`art/`), seeded so they are identical on every run, at 1920×480, each following DK's composition notes:
+2. **Built-in clock backgrounds.** Each theme has a pure TypeScript function in `art/` that generates a 1920×480 SVG. A fixed seed gives each theme the same scene on every run. The five scenes follow DK-Suite's composition notes.
    - season: misty alpine valley at sunrise, blue-grey firs, peach sky.
    - cyber: rainy neon megacity at night, violet and blue.
    - anime: bright summer sky with cumulus over green hills.
    - tactical: night industrial compound with a searchlight.
    - aurora: green and violet aurora over dark mountains.
-   DK's files are cited by path only. A user who wants DK's pictures can pick them as the theme's custom image.
+
+   `themeArtUrl` caches the SVG as a data URL per theme. Users can replace a theme's background with a custom image or video.
 
 3. **The profile repository owns clock configuration.** Each profile/page/key carries `hourFormat`, `clockStyle` and `showSeconds` actions. Clock IPC carries an explicit target, and writes use the repository transaction with a profile revision check. The first load migrates the legacy clock record and wallpaper formats before publication, retaining both originals. Custom profile values win; missing or built-in-default actions inherit legacy values. Profile-selected serials are ordered lexically, then desktop-preview and remaining saved serials in lexical order. The same atomic envelope records `clockConfigVersion: 1`, so repeat loads and newly created profiles never reimport old settings. A failed write leaves migration retryable.
 

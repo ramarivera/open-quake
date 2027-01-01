@@ -6,9 +6,9 @@ import { seasonArt } from "./season";
 import { tacticalArt } from "./tactical";
 
 /**
- * open-quake's own built-in clock backgrounds. DK-Suite's five JPEGs
- * (`app-resources/clock-bg/theme-*.jpg`) ship in a proprietary bundle without
- * a licence grant, so these scenes follow the same composition notes instead.
+ * Each theme maps to a function that generates a 1920×480 SVG with a fixed seed.
+ * The scenes follow DK-Suite's composition notes for its clock backgrounds
+ * (`app-resources/clock-bg/theme-*.jpg`).
  */
 const SCENES: Readonly<Record<ThemeId, () => string>> = {
 	season: seasonArt,
